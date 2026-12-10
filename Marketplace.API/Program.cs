@@ -1,7 +1,10 @@
 using Marketplace.API.Infrastructure;
 using Marketplace.API.Service;
 using Marketplace.API.Service.AuthReg;
+using Marketplace.API.Service.EntitiesService.CartS;
 using Marketplace.API.Service.EntitiesService.CategoryS;
+using Marketplace.API.Service.EntitiesService.FavoriteS;
+using Marketplace.API.Service.EntitiesService.OrderS;
 using Marketplace.API.Service.EntitiesService.PickupPointS;
 using Marketplace.API.Service.EntitiesService.ProductS;
 using Marketplace.API.Service.EntitiesService.ReviewS;
@@ -21,6 +24,9 @@ builder.Services.AddScoped<IProductService, ProductService>();
 builder.Services.AddScoped<ICategoryService, CategoryService>();
 builder.Services.AddScoped<IPickupPointService, PickupPointService>();
 builder.Services.AddScoped<IReviewService, ReviewService>();
+builder.Services.AddScoped<ICartService, CartService>();
+builder.Services.AddScoped<IFavoriteService, FavoriteService>();
+builder.Services.AddScoped<IOrderService, OrderService>();
 
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(options =>
