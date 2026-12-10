@@ -1,0 +1,14 @@
+<Page x:Class="Marketplace.WPF.Pages.LoginPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      Title="Вход">
+    <StackPanel Width="300" VerticalAlignment="Center" HorizontalAlignment="Center">
+        <TextBlock Text="Вход" FontSize="24" FontWeight="Bold" Margin="4,0,4,12" />
+        <TextBlock Text="Логин" Margin="4,0" />
+        <TextBox x:Name="txtLogin" />
+        <TextBlock Text="Пароль" Margin="4,0" />
+        <PasswordBox x:Name="pbPassword" />
+        <Button x:Name="btnSignIn" Content="Войти" IsDefault="True" Margin="4,12,4,4" Click="btnSignIn_Click" />
+        <Button x:Name="btnGoRegister" Content="Нет аккаунта? Зарегистрироваться" Click="btnGoRegister_Click" />
+    </StackPanel>
+</Page>

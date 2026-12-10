@@ -1,0 +1,79 @@
+<Page x:Class="Marketplace.WPF.Pages.ProductPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      Title="Товар" Loaded="Page_Loaded">
+    <Grid Margin="8">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <Button x:Name="btnBack" Content="← Назад" HorizontalAlignment="Left" Click="btnBack_Click" />
+
+        <Grid x:Name="gridProduct" Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="210" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <Image Source="{Binding ImagePath, Converter={StaticResource ImageConverter}}" Width="200" Height="200" VerticalAlignment="Top" />
+            <StackPanel x:Name="spInfo" Grid.Column="1" Margin="12,0">
+                <TextBlock Text="{Binding Name}" FontSize="22" FontWeight="Bold" TextWrapping="Wrap" />
+                <TextBlock Text="{Binding CategoryName}" Foreground="Gray" />
+                <TextBlock Text="{Binding Price, StringFormat={}{0:N2} ₽}" FontSize="20" FontWeight="Bold" Margin="0,6" />
+                <TextBlock>
+                    <Run Text="★" Foreground="Orange" />
+                    <Run Text="{Binding Rating, StringFormat={}{0:0.0}, Mode=OneWay}" />
+                    <Run Text="{Binding ReviewCount, StringFormat='(отзывов: {0})', Mode=OneWay}" Foreground="Gray" />
+                </TextBlock>
+                <TextBlock Text="{Binding StockText}" />
+                <TextBlock Text="{Binding PackText}" Foreground="Gray" />
+                <TextBlock Text="{Binding Description}" TextWrapping="Wrap" Margin="0,6" />
+            </StackPanel>
+        </Grid>
+
+        <Grid Grid.Row="2" Margin="0,8,0,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="300" />
+            </Grid.ColumnDefinitions>
+
+            <DockPanel>
+                <TextBlock DockPanel.Dock="Top" Text="Отзывы" FontSize="16" FontWeight="Bold" Margin="4,0" />
+                <ListBox x:Name="lbReviews" Margin="4" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <StackPanel Margin="2,4">
+                                <TextBlock>
+                                    <Run Text="{Binding UserLogin, Mode=OneWay}" FontWeight="Bold" />
+                                    <Run Text="{Binding Stars, Mode=OneWay}" Foreground="Orange" />
+                                    <Run Text="{Binding CreatedDate, StringFormat={}{0:dd.MM.yyyy}, Mode=OneWay}" Foreground="Gray" />
+                                </TextBlock>
+                                <TextBlock Text="{Binding Text}" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </DockPanel>
+
+            <StackPanel Grid.Column="1" Margin="8,0,0,0">
+                <TextBlock Text="Оставить отзыв" FontSize="16" FontWeight="Bold" Margin="4,0" />
+                <TextBlock x:Name="txtReviewHint" Text="Войдите, чтобы оставить отзыв" Foreground="Gray" Margin="4" />
+                <StackPanel x:Name="spReview">
+                    <TextBlock Text="Оценка" Margin="4,0" />
+                    <ComboBox x:Name="cbRating" SelectedIndex="4">
+                        <ComboBoxItem Content="1" />
+                        <ComboBoxItem Content="2" />
+                        <ComboBoxItem Content="3" />
+                        <ComboBoxItem Content="4" />
+                        <ComboBoxItem Content="5" />
+                    </ComboBox>
+                    <TextBlock Text="Отзыв" Margin="4,0" />
+                    <TextBox x:Name="txtReview" Height="80" TextWrapping="Wrap" AcceptsReturn="True"
+                             VerticalScrollBarVisibility="Auto" />
+                    <Button x:Name="btnSendReview" Content="Отправить отзыв" Click="btnSendReview_Click" />
+                </StackPanel>
+            </StackPanel>
+        </Grid>
+    </Grid>
+</Page>

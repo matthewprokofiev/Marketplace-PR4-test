@@ -1,0 +1,181 @@
+param([string]$Exe, [string]$Out = "screens")
+$ErrorActionPreference = "Stop"
+
+Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes, System.Drawing
+Add-Type -TypeDefinition @"
+using System;
+using System.Runtime.InteropServices;
+public static class Win
+{
+    [StructLayout(LayoutKind.Sequential)]
+    public struct RECT { public int Left, Top, Right, Bottom; }
+    [DllImport("user32.dll")] public static extern bool SetWindowPos(IntPtr hWnd, IntPtr after, int x, int y, int cx, int cy, uint flags);
+    [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr hWnd);
+    [DllImport("user32.dll")] public static extern bool SetCursorPos(int x, int y);
+    [DllImport("user32.dll")] public static extern bool PostMessage(IntPtr hWnd, uint msg, IntPtr w, IntPtr l);
+    [DllImport("dwmapi.dll")] public static extern int DwmGetWindowAttribute(IntPtr hWnd, int attr, out RECT rect, int size);
+}
+"@
+
+$AE = [System.Windows.Automation.AutomationElement]
+$Scope = [System.Windows.Automation.TreeScope]
+$CT = [System.Windows.Automation.ControlType]
+$Invoke = [System.Windows.Automation.InvokePattern]::Pattern
+$Value = [System.Windows.Automation.ValuePattern]::Pattern
+$SelItem = [System.Windows.Automation.SelectionItemPattern]::Pattern
+$Expand = [System.Windows.Automation.ExpandCollapsePattern]::Pattern
+$ToggleP = [System.Windows.Automation.TogglePattern]::Pattern
+
+New-Item -ItemType Directory -Force $Out | Out-Null
+$exePath = (Resolve-Path $Exe).Path
+$script:proc = Start-Process $exePath -PassThru -WorkingDirectory (Split-Path $exePath)
+$script:shot = 0
+$script:failed = 0
+
+function Cond($prop, $value) { [System.Windows.Automation.PropertyCondition]::new($prop, $value) }
+function AndC($a, $b) { [System.Windows.Automation.AndCondition]::new([System.Windows.Automation.Condition[]]@($a, $b)) }
+
+function Get-Main {
+    $cond = AndC (Cond $AE::ProcessIdProperty $script:proc.Id) ([System.Windows.Automation.NotCondition]::new((Cond $AE::ClassNameProperty "#32770")))
+    for ($i = 0; $i -lt 60; $i++) {
+        $w = $AE::RootElement.FindFirst($Scope::Children, $cond)
+        if ($w) { return $w }
+        Start-Sleep -Milliseconds 500
+    }
+    throw "Главное окно не найдено"
+}
+
+function El([string]$id, [int]$timeout = 8) {
+    $cond = Cond $AE::AutomationIdProperty $id
+    for ($i = 0; $i -lt $timeout * 4; $i++) {
+        $e = (Get-Main).FindFirst($Scope::Descendants, $cond)
+        if ($e) { return $e }
+        Start-Sleep -Milliseconds 250
+    }
+    throw "Элемент $id не найден"
+}
+
+function Click([string]$id, [int]$wait = 1500) {
+    (El $id).GetCurrentPattern($Invoke).Invoke()
+    Start-Sleep -Milliseconds $wait
+}
+
+function Type-Text([string]$id, [string]$text) {
+    (El $id).GetCurrentPattern($Value).SetValue($text)
+    Start-Sleep -Milliseconds 300
+}
+
+function Select-Id([string]$id, [int]$wait = 1000) {
+    (El $id).GetCurrentPattern($SelItem).Select()
+    Start-Sleep -Milliseconds $wait
+}
+
+function Toggle-Id([string]$id) {
+    (El $id).GetCurrentPattern($ToggleP).Toggle()
+    Start-Sleep -Milliseconds 300
+}
+
+function Select-Row([string]$id, [int]$index, [int]$wait = 800) {
+    $list = El $id
+    $cond = [System.Windows.Automation.OrCondition]::new([System.Windows.Automation.Condition[]]@(
+        (Cond $AE::ControlTypeProperty $CT::ListItem), (Cond $AE::ControlTypeProperty $CT::DataItem)))
+    $items = $list.FindAll($Scope::Descendants, $cond)
+    if ($items.Count -le $index) { throw "В $id только $($items.Count) строк" }
+    $items[$index].GetCurrentPattern($SelItem).Select()
+    Start-Sleep -Milliseconds $wait
+}
+
+function Select-Combo([string]$id, [int]$index) {
+    $combo = El $id
+    $combo.GetCurrentPattern($Expand).Expand()
+    Start-Sleep -Milliseconds 600
+    $items = $combo.FindAll($Scope::Descendants, (Cond $AE::ControlTypeProperty $CT::ListItem))
+    if ($items.Count -le $index) { throw "В $id только $($items.Count) пунктов" }
+    $items[$index].GetCurrentPattern($SelItem).Select()
+    Start-Sleep -Milliseconds 300
+    $combo.GetCurrentPattern($Expand).Collapse()
+    Start-Sleep -Milliseconds 600
+}
+
+function Capture([IntPtr]$hwnd, [string]$name) {
+    [Win]::SetCursorPos(1020, 760) | Out-Null
+    [Win]::SetForegroundWindow($hwnd) | Out-Null
+    Start-Sleep -Milliseconds 400
+    $r = New-Object Win+RECT
+    [Win]::DwmGetWindowAttribute($hwnd, 9, [ref]$r, [System.Runtime.InteropServices.Marshal]::SizeOf($r)) | Out-Null
+    $bmp = New-Object System.Drawing.Bitmap(($r.Right - $r.Left), ($r.Bottom - $r.Top))
+    $g = [System.Drawing.Graphics]::FromImage($bmp)
+    $g.CopyFromScreen($r.Left, $r.Top, 0, 0, $bmp.Size)
+    $script:shot++
+    $bmp.Save((Join-Path $Out ("{0:D2}_{1}.png" -f $script:shot, $name)), [System.Drawing.Imaging.ImageFormat]::Png)
+    $g.Dispose()
+    $bmp.Dispose()
+}
+
+function Shot([string]$name) {
+    Capture ([IntPtr](Get-Main).Current.NativeWindowHandle) $name
+}
+
+function Get-Dialog([int]$timeout = 6) {
+    $cond = AndC (Cond $AE::ProcessIdProperty $script:proc.Id) (Cond $AE::ClassNameProperty "#32770")
+    for ($i = 0; $i -lt $timeout * 4; $i++) {
+        $d = $AE::RootElement.FindFirst($Scope::Children, $cond)
+        if (-not $d) { $d = (Get-Main).FindFirst($Scope::Children, $cond) }
+        if ($d) { return $d }
+        Start-Sleep -Milliseconds 250
+    }
+    return $null
+}
+
+function Close-Dialog([string]$name = "", [int]$button = 2) {
+    $d = Get-Dialog
+    if (-not $d) { throw "Окно сообщения не появилось" }
+    $hwnd = [IntPtr]$d.Current.NativeWindowHandle
+    $text = ($d.FindAll($Scope::Descendants, (Cond $AE::ControlTypeProperty $CT::Text)) | ForEach-Object { $_.Current.Name }) -join " "
+    Write-Host "     сообщение: $text"
+    if ($name) { Capture $hwnd $name }
+    [Win]::PostMessage($hwnd, 0x0111, [IntPtr]$button, [IntPtr]::Zero) | Out-Null
+    Start-Sleep -Milliseconds 800
+}
+
+function Step([string]$name, [scriptblock]$body) {
+    try {
+        & $body
+        Write-Host "OK   $name"
+    }
+    catch {
+        Write-Host "FAIL $name : $($_.Exception.Message)"
+        $script:failed++
+        try { if (Get-Dialog 1) { Close-Dialog "error" } } catch { }
+    }
+}
+
+$hwndMain = [IntPtr](Get-Main).Current.NativeWindowHandle
+[Win]::SetWindowPos($hwndMain, [IntPtr]::Zero, 0, 0, 1000, 650, 0x0040) | Out-Null
+Start-Sleep -Seconds 4
+
+# ---------- каталог, вход, регистрация, отзыв ----------
+Step "Каталог (гость)" { Shot "catalog_guest" }
+Step "Поиск" { Type-Text txtSearch "кабель"; Click btnFind; Shot "search" }
+Step "Фильтр по категории и цене" {
+    Type-Text txtSearch ""; Select-Combo cbCategory 3; Type-Text txtMaxPrice "100"; Click btnFind; Shot "filter"
+}
+Step "Карточка товара (гость)" {
+    Click btnReset; Type-Text txtSearch "Кабель"; Click btnFind; Select-Row lvProducts 0; Click btnDetails 2500; Shot "product_guest"
+}
+Step "Вход с неверным паролем" {
+    Click btnLogin; Type-Text txtLogin "user"; Type-Text pbPassword "wrong"; Click btnSignIn; Close-Dialog "login_error"
+}
+Step "Регистрация: пароли не совпадают" {
+    Click btnGoRegister; Type-Text txtLogin "student"; Type-Text pbPassword "123456"; Type-Text pbConfirm "654321"
+    Shot "register"; Click btnRegister; Close-Dialog "register_mismatch"
+}
+Step "Регистрация" { Type-Text pbConfirm "123456"; Click btnRegister; Close-Dialog; Shot "registered" }
+Step "Отзыв" {
+    Type-Text txtSearch "Ластик"; Click btnFind; Select-Row lvProducts 0; Click btnDetails 2500
+    Select-Combo cbRating 3; Type-Text txtReview "Хорошо стирает, не крошится"; Click btnSendReview; Close-Dialog; Shot "review_added"
+}
+Step "Выход" { Click btnLogout 2000; Shot "logout" }
+
+Stop-Process -Id $script:proc.Id -Force -ErrorAction SilentlyContinue
+Write-Host "Скриншотов: $($script:shot), шагов с ошибкой: $($script:failed)"

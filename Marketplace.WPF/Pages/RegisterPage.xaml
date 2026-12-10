@@ -1,0 +1,16 @@
+<Page x:Class="Marketplace.WPF.Pages.RegisterPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      Title="Регистрация">
+    <StackPanel Width="300" VerticalAlignment="Center" HorizontalAlignment="Center">
+        <TextBlock Text="Регистрация" FontSize="24" FontWeight="Bold" Margin="4,0,4,12" />
+        <TextBlock Text="Логин" Margin="4,0" />
+        <TextBox x:Name="txtLogin" />
+        <TextBlock Text="Пароль" Margin="4,0" />
+        <PasswordBox x:Name="pbPassword" />
+        <TextBlock Text="Повторите пароль" Margin="4,0" />
+        <PasswordBox x:Name="pbConfirm" />
+        <Button x:Name="btnRegister" Content="Зарегистрироваться" IsDefault="True" Margin="4,12,4,4" Click="btnRegister_Click" />
+        <Button x:Name="btnBack" Content="Уже есть аккаунт? Войти" Click="btnBack_Click" />
+    </StackPanel>
+</Page>

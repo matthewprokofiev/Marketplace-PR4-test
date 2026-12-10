@@ -1,0 +1,39 @@
+using System.Windows;
+using Marketplace.WPF.Pages;
+
+namespace Marketplace.WPF;
+
+public partial class MainWindow : Window
+{
+    public MainWindow()
+    {
+        InitializeComponent();
+        UpdateMenu();
+        frmMain.Navigate(new CatalogPage());
+    }
+
+    public void UpdateMenu()
+    {
+        bool loggedIn = ApiService.IsLoggedIn;
+        txtUser.Text = loggedIn ? ApiService.Login : "Гость";
+        btnLogin.Visibility = loggedIn ? Visibility.Collapsed : Visibility.Visible;
+        btnLogout.Visibility = loggedIn ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    private void btnCatalog_Click(object sender, RoutedEventArgs e)
+    {
+        frmMain.Navigate(new CatalogPage());
+    }
+
+    private void btnLogin_Click(object sender, RoutedEventArgs e)
+    {
+        frmMain.Navigate(new LoginPage());
+    }
+
+    private void btnLogout_Click(object sender, RoutedEventArgs e)
+    {
+        ApiService.Logout();
+        UpdateMenu();
+        frmMain.Navigate(new CatalogPage());
+    }
+}
