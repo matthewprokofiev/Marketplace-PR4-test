@@ -1,0 +1,43 @@
+<Page x:Class="Marketplace.WPF.Pages.CheckoutPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      Title="Оформление заказа" Loaded="Page_Loaded">
+    <Grid Margin="8">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <StackPanel Orientation="Horizontal">
+            <Button x:Name="btnBack" Content="← Назад" Click="btnBack_Click" />
+            <TextBlock Text="Оформление заказа" FontSize="20" FontWeight="Bold" VerticalAlignment="Center" Margin="12,0" />
+        </StackPanel>
+
+        <DataGrid x:Name="dgItems" Grid.Row="1">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="Товар" Binding="{Binding Name}" Width="*" />
+                <DataGridTextColumn Header="Цена" Binding="{Binding Price, StringFormat={}{0:N2} ₽}" Width="120" />
+                <DataGridTextColumn Header="Количество" Binding="{Binding Quantity}" Width="90" />
+                <DataGridTextColumn Header="Сумма" Binding="{Binding Sum, StringFormat={}{0:N2} ₽, Mode=OneWay}" Width="120" />
+            </DataGrid.Columns>
+        </DataGrid>
+
+        <StackPanel Grid.Row="2">
+            <TextBlock x:Name="txtTotal" FontSize="18" FontWeight="Bold" Margin="4" />
+            <TextBlock Text="Способ получения" FontWeight="Bold" Margin="4,6,4,0" />
+            <RadioButton x:Name="rbDelivery" Content="Доставка по адресу" GroupName="delivery" Margin="4" Checked="rbDeliveryType_Checked" />
+            <TextBlock x:Name="txtDeliveryHint" Foreground="Firebrick" Margin="24,0,4,0" />
+            <DockPanel Margin="20,0,0,0">
+                <TextBlock Text="Адрес:" Width="45" VerticalAlignment="Center" />
+                <TextBox x:Name="txtAddress" />
+            </DockPanel>
+            <RadioButton x:Name="rbPickup" Content="Самовывоз из ПВЗ" GroupName="delivery" Margin="4" Checked="rbDeliveryType_Checked" />
+            <DockPanel Margin="20,0,0,0">
+                <TextBlock Text="ПВЗ:" Width="45" VerticalAlignment="Center" />
+                <ComboBox x:Name="cbPickupPoint" DisplayMemberPath="Address" />
+            </DockPanel>
+            <Button x:Name="btnConfirm" Content="Подтвердить заказ" FontWeight="Bold" HorizontalAlignment="Left" Click="btnConfirm_Click" />
+        </StackPanel>
+    </Grid>
+</Page>

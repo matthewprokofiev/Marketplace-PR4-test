@@ -99,6 +99,64 @@ public partial class CatalogPage : Page
         return null;
     }
 
+    private bool CheckLogin()
+    {
+        if (ApiService.IsLoggedIn)
+            return true;
+
+        MessageBox.Show("Сначала войдите в аккаунт");
+        NavigationService.Navigate(new LoginPage());
+        return false;
+    }
+
+    private async void btnAddToCart_Click(object sender, RoutedEventArgs e)
+    {
+        ProductDto? product = GetSelected();
+        if (product == null || !CheckLogin())
+            return;
+
+        try
+        {
+            await ApiService.Post("Cart", new CartAddDto { ProductID = product.ID, Quantity = 1 });
+            MessageBox.Show("Товар добавлен в корзину");
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show(ex.Message);
+        }
+    }
+
+    private void btnBuyNow_Click(object sender, RoutedEventArgs e)
+    {
+        ProductDto? product = GetSelected();
+        if (product == null || !CheckLogin())
+            return;
+
+        if (!product.IsAvailable || product.StockQuantity == 0)
+        {
+            MessageBox.Show("Товар недоступен для покупки");
+            return;
+        }
+        NavigationService.Navigate(new CheckoutPage(product, 1));
+    }
+
+    private async void btnAddToFavorite_Click(object sender, RoutedEventArgs e)
+    {
+        ProductDto? product = GetSelected();
+        if (product == null || !CheckLogin())
+            return;
+
+        try
+        {
+            await ApiService.Post("Favorite/" + product.ID);
+            MessageBox.Show("Товар добавлен в избранное");
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show(ex.Message);
+        }
+    }
+
     private void btnDetails_Click(object sender, RoutedEventArgs e)
     {
         ProductDto? product = GetSelected();

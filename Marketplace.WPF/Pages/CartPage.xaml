@@ -1,0 +1,41 @@
+<Page x:Class="Marketplace.WPF.Pages.CartPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      Title="Корзина" Loaded="Page_Loaded">
+    <Grid Margin="8">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <TextBlock Text="Корзина" FontSize="20" FontWeight="Bold" Margin="4" />
+
+        <DataGrid x:Name="dgCart" Grid.Row="1" RowHeight="56">
+            <DataGrid.Columns>
+                <DataGridTemplateColumn Width="60">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <Image Source="{Binding ImagePath, Converter={StaticResource ImageConverter}}" Height="48" />
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+                <DataGridTextColumn Header="Товар" Binding="{Binding Name}" Width="*" />
+                <DataGridTextColumn Header="Цена" Binding="{Binding Price, StringFormat={}{0:N2} ₽}" Width="110" />
+                <DataGridTextColumn Header="Количество" Binding="{Binding Quantity}" Width="90" />
+                <DataGridTextColumn Header="Сумма" Binding="{Binding Sum, StringFormat={}{0:N2} ₽, Mode=OneWay}" Width="120" />
+            </DataGrid.Columns>
+        </DataGrid>
+
+        <DockPanel Grid.Row="2">
+            <Button x:Name="btnCheckout" DockPanel.Dock="Right" Content="Оформить заказ" FontWeight="Bold" Click="btnCheckout_Click" />
+            <TextBlock x:Name="txtTotal" DockPanel.Dock="Right" FontSize="18" FontWeight="Bold"
+                       VerticalAlignment="Center" Margin="12,0" />
+            <StackPanel Orientation="Horizontal">
+                <Button x:Name="btnMinus" Content="−" Width="40" Click="btnMinus_Click" />
+                <Button x:Name="btnPlus" Content="+" Width="40" Click="btnPlus_Click" />
+                <Button x:Name="btnRemove" Content="Удалить из корзины" Click="btnRemove_Click" />
+            </StackPanel>
+        </DockPanel>
+    </Grid>
+</Page>

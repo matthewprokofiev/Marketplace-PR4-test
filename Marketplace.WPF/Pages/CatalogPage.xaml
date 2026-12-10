@@ -22,7 +22,7 @@
             <Button x:Name="btnReset" Content="Сбросить" Click="btnReset_Click" />
         </WrapPanel>
 
-        <ListView x:Name="lvProducts" Grid.Row="1" Margin="4" SelectionMode="Single"
+        <ListView x:Name="lvProducts" Grid.Row="1" Margin="4" SelectionMode="Single" HorizontalContentAlignment="Stretch"
                   ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                   MouseDoubleClick="lvProducts_MouseDoubleClick">
             <ListView.ItemTemplate>
@@ -55,6 +55,9 @@
 
         <StackPanel Grid.Row="2" Orientation="Horizontal">
             <Button x:Name="btnDetails" Content="Подробнее" Click="btnDetails_Click" />
+            <Button x:Name="btnAddToCart" Content="В корзину" Click="btnAddToCart_Click" />
+            <Button x:Name="btnBuyNow" Content="Купить сейчас" Click="btnBuyNow_Click" />
+            <Button x:Name="btnAddToFavorite" Content="В избранное" Click="btnAddToFavorite_Click" />
         </StackPanel>
     </Grid>
 </Page>

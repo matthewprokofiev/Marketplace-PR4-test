@@ -177,5 +177,37 @@ Step "Отзыв" {
 }
 Step "Выход" { Click btnLogout 2000; Shot "logout" }
 
+# ---------- корзина, заказы, избранное ----------
+Step "Гость: В корзину -> вход" {
+    Type-Text txtSearch "Карандаш"; Click btnFind; Select-Row lvProducts 0; Click btnAddToCart; Close-Dialog "guest_cart"
+}
+Step "Вход пользователя" { Type-Text txtLogin "user"; Type-Text pbPassword "User123"; Click btnSignIn 2500; Shot "user_catalog" }
+Step "В корзину из каталога" {
+    Type-Text txtSearch "Карандаш"; Click btnFind; Select-Row lvProducts 0; Click btnAddToCart; Close-Dialog "added_to_cart"
+}
+Step "В корзину из карточки (3 шт.)" {
+    Type-Text txtSearch "Мармелад"; Click btnFind; Select-Row lvProducts 0; Click btnDetails 2500
+    Type-Text txtQuantity "3"; Click btnAddToCart; Close-Dialog; Shot "product_user"
+}
+Step "Корзина" { Click btnCart 2000; Shot "cart" }
+Step "Корзина: плюс" { Select-Row dgCart 0; Click btnPlus 2000; Shot "cart_plus" }
+Step "Оформление: сумма меньше 600" { Click btnCheckout 2500; Shot "checkout_small" }
+Step "Заказ в ПВЗ" {
+    Select-Id rbPickup; Select-Combo cbPickupPoint 1; Click btnConfirm 2500; Close-Dialog "order_created"; Start-Sleep 2; Shot "orders"
+}
+Step "Купить сейчас: сумма от 600" {
+    Click btnCatalog 2500; Type-Text txtSearch "Держатель"; Click btnFind; Select-Row lvProducts 0; Click btnBuyNow 2500
+    Select-Id rbDelivery; Type-Text txtAddress "ул. Мира, д. 1, кв. 5"; Shot "checkout_delivery"
+    Click btnConfirm 2500; Close-Dialog; Start-Sleep 2
+}
+Step "История: сначала старые" { Select-Combo cbSort 1; Start-Sleep 1; Shot "orders_old" }
+Step "Состав заказа" { Select-Combo cbSort 0; Start-Sleep 1; Select-Row dgOrders 0; Click btnOpen 2500; Shot "order_details" }
+Step "Избранное" {
+    Click btnCatalog 2500; Type-Text txtSearch "Прихватка"; Click btnFind; Select-Row lvProducts 0
+    Click btnAddToFavorite; Close-Dialog; Click btnFavorites 2000; Shot "favorites"
+}
+Step "Из избранного в корзину" { Select-Row dgFavorites 0; Click btnToCart; Close-Dialog; Start-Sleep 1; Shot "favorites_after" }
+Step "Выход пользователя" { Click btnLogout 2000 }
+
 Stop-Process -Id $script:proc.Id -Force -ErrorAction SilentlyContinue
 Write-Host "Скриншотов: $($script:shot), шагов с ошибкой: $($script:failed)"

@@ -29,6 +29,13 @@
                 <TextBlock Text="{Binding StockText}" />
                 <TextBlock Text="{Binding PackText}" Foreground="Gray" />
                 <TextBlock Text="{Binding Description}" TextWrapping="Wrap" Margin="0,6" />
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="Количество:" VerticalAlignment="Center" />
+                    <TextBox x:Name="txtQuantity" Width="50" Text="1" />
+                    <Button x:Name="btnAddToCart" Content="В корзину" Click="btnAddToCart_Click" />
+                    <Button x:Name="btnBuyNow" Content="Купить сейчас" Click="btnBuyNow_Click" />
+                    <Button x:Name="btnAddToFavorite" Content="В избранное" Click="btnAddToFavorite_Click" />
+                </StackPanel>
             </StackPanel>
         </Grid>
 

@@ -18,11 +18,29 @@ public partial class MainWindow : Window
         txtUser.Text = loggedIn ? ApiService.Login : "Гость";
         btnLogin.Visibility = loggedIn ? Visibility.Collapsed : Visibility.Visible;
         btnLogout.Visibility = loggedIn ? Visibility.Visible : Visibility.Collapsed;
+        btnFavorites.Visibility = loggedIn ? Visibility.Visible : Visibility.Collapsed;
+        btnCart.Visibility = loggedIn ? Visibility.Visible : Visibility.Collapsed;
+        btnOrders.Visibility = loggedIn ? Visibility.Visible : Visibility.Collapsed;
     }
 
     private void btnCatalog_Click(object sender, RoutedEventArgs e)
     {
         frmMain.Navigate(new CatalogPage());
+    }
+
+    private void btnFavorites_Click(object sender, RoutedEventArgs e)
+    {
+        frmMain.Navigate(new FavoritesPage());
+    }
+
+    private void btnCart_Click(object sender, RoutedEventArgs e)
+    {
+        frmMain.Navigate(new CartPage());
+    }
+
+    private void btnOrders_Click(object sender, RoutedEventArgs e)
+    {
+        frmMain.Navigate(new OrdersPage());
     }
 
     private void btnLogin_Click(object sender, RoutedEventArgs e)
