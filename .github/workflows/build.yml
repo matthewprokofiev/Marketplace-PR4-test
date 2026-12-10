@@ -28,27 +28,24 @@ jobs:
         if: hashFiles('Marketplace.API/*.csproj') != ''
         run: dotnet build Marketplace.sln -c Debug
 
-      - name: Start API
+      - name: Run API, screenshots, smoke test
         if: hashFiles('Marketplace.API/*.csproj') != ''
         run: |
           New-Item -ItemType Directory -Force screens | Out-Null
           Start-Process dotnet -ArgumentList 'bin\Debug\net9.0\Marketplace.API.dll','--urls','http://localhost:5000' `
             -WorkingDirectory Marketplace.API -RedirectStandardOutput screens\api.log -RedirectStandardError screens\api-err.log
-          for ($i = 0; $i -lt 60; $i++) {
-            try { Invoke-WebRequest http://localhost:5000/swagger/index.html -UseBasicParsing | Out-Null; Write-Host "API started"; exit 0 }
+          $started = $false
+          for ($i = 0; $i -lt 60 -and -not $started; $i++) {
+            try { Invoke-WebRequest http://localhost:5000/swagger/index.html -UseBasicParsing | Out-Null; $started = $true }
             catch { Start-Sleep -Seconds 2 }
           }
-          Get-Content screens\api.log, screens\api-err.log
-          exit 1
-
-      - name: Screenshots
-        if: hashFiles('tools/screens.ps1') != ''
-        continue-on-error: true
-        run: ./tools/screens.ps1 -Exe Marketplace.WPF\bin\Debug\net9.0-windows\Marketplace.WPF.exe -Out screens
-
-      - name: API smoke test
-        if: hashFiles('tools/api-smoke.ps1') != ''
-        run: ./tools/api-smoke.ps1
+          if (-not $started) { Get-Content screens\api.log, screens\api-err.log; exit 1 }
+          if (Test-Path tools\screens.ps1) {
+            try { ./tools/screens.ps1 -Exe Marketplace.WPF\bin\Debug\net9.0-windows\Marketplace.WPF.exe -Out screens }
+            catch { Write-Host "screens failed: $_" }
+          }
+          ./tools/api-smoke.ps1
+          exit $LASTEXITCODE
 
       - uses: actions/upload-artifact@v7
         if: always()
