@@ -1,0 +1,58 @@
+name: build
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '9.0.x'
+
+      - uses: potatoqualitee/mssqlsuite@v2
+        with:
+          install: sqlclient, localdb
+
+      - name: Create database
+        run: sqlcmd -S "(localdb)\MSSQLLocalDB" -C -b -f 65001 -i db\schema.sql
+
+      - name: Build
+        if: hashFiles('Marketplace.API/*.csproj') != ''
+        run: dotnet build Marketplace.sln -c Debug
+
+      - name: Start API
+        if: hashFiles('Marketplace.API/*.csproj') != ''
+        run: |
+          New-Item -ItemType Directory -Force screens | Out-Null
+          Start-Process dotnet -ArgumentList 'bin\Debug\net9.0\Marketplace.API.dll','--urls','http://localhost:5000' `
+            -WorkingDirectory Marketplace.API -RedirectStandardOutput screens\api.log -RedirectStandardError screens\api-err.log
+          for ($i = 0; $i -lt 60; $i++) {
+            try { Invoke-WebRequest http://localhost:5000/api/Category -UseBasicParsing | Out-Null; Write-Host "API started"; exit 0 }
+            catch { Start-Sleep -Seconds 2 }
+          }
+          Get-Content screens\api.log, screens\api-err.log
+          exit 1
+
+      - name: Screenshots
+        if: hashFiles('tools/screens.ps1') != ''
+        continue-on-error: true
+        run: ./tools/screens.ps1 -Exe Marketplace.WPF\bin\Debug\net9.0-windows\Marketplace.WPF.exe -Out screens
+
+      - name: API smoke test
+        if: hashFiles('tools/api-smoke.ps1') != ''
+        run: ./tools/api-smoke.ps1
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: screens
+          path: screens
+          if-no-files-found: ignore
