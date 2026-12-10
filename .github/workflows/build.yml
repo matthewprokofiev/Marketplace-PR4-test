@@ -35,7 +35,7 @@ jobs:
           Start-Process dotnet -ArgumentList 'bin\Debug\net9.0\Marketplace.API.dll','--urls','http://localhost:5000' `
             -WorkingDirectory Marketplace.API -RedirectStandardOutput screens\api.log -RedirectStandardError screens\api-err.log
           for ($i = 0; $i -lt 60; $i++) {
-            try { Invoke-WebRequest http://localhost:5000/api/Category -UseBasicParsing | Out-Null; Write-Host "API started"; exit 0 }
+            try { Invoke-WebRequest http://localhost:5000/swagger/index.html -UseBasicParsing | Out-Null; Write-Host "API started"; exit 0 }
             catch { Start-Sleep -Seconds 2 }
           }
           Get-Content screens\api.log, screens\api-err.log
