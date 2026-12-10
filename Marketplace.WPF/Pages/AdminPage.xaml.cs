@@ -127,15 +127,12 @@ public partial class AdminPage : Page
         try
         {
             if (selectedProductId == 0)
-            {
                 await ApiService.Post("Product", dto);
-                ClearProductForm();
-            }
             else
-            {
                 await ApiService.Put("Product/" + selectedProductId, dto);
-            }
+
             MessageBox.Show("Товар сохранён");
+            ClearProductForm();
             await LoadAll();
         }
         catch (Exception ex)
