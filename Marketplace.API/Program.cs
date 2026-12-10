@@ -1,6 +1,10 @@
 using Marketplace.API.Infrastructure;
 using Marketplace.API.Service;
 using Marketplace.API.Service.AuthReg;
+using Marketplace.API.Service.EntitiesService.CategoryS;
+using Marketplace.API.Service.EntitiesService.PickupPointS;
+using Marketplace.API.Service.EntitiesService.ProductS;
+using Marketplace.API.Service.EntitiesService.ReviewS;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.OpenApi.Models;
@@ -13,6 +17,10 @@ builder.Services.AddDbContext<MarketplaceDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("Marketplace")));
 
 builder.Services.AddScoped<IAuthRegService, AuthRegService>();
+builder.Services.AddScoped<IProductService, ProductService>();
+builder.Services.AddScoped<ICategoryService, CategoryService>();
+builder.Services.AddScoped<IPickupPointService, PickupPointService>();
+builder.Services.AddScoped<IReviewService, ReviewService>();
 
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(options =>
