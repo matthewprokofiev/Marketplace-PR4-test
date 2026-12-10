@@ -19,6 +19,7 @@ public partial class ProductPage : Page
     {
         spReview.Visibility = ApiService.IsLoggedIn ? Visibility.Visible : Visibility.Collapsed;
         txtReviewHint.Visibility = ApiService.IsLoggedIn ? Visibility.Collapsed : Visibility.Visible;
+        btnDeleteReview.Visibility = ApiService.IsAdmin ? Visibility.Visible : Visibility.Collapsed;
         await LoadProduct();
     }
 
@@ -49,6 +50,27 @@ public partial class ProductPage : Page
             await ApiService.Post("Review", dto);
             txtReview.Text = "";
             MessageBox.Show("Спасибо за отзыв!");
+            await LoadProduct();
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show(ex.Message);
+        }
+    }
+
+    private async void btnDeleteReview_Click(object sender, RoutedEventArgs e)
+    {
+        if (lbReviews.SelectedItem is not ReviewDto review)
+        {
+            MessageBox.Show("Выберите отзыв");
+            return;
+        }
+        if (MessageBox.Show("Удалить отзыв пользователя " + review.UserLogin + "?", "Подтверждение", MessageBoxButton.YesNo) != MessageBoxResult.Yes)
+            return;
+
+        try
+        {
+            await ApiService.Delete("Review/" + review.ID);
             await LoadProduct();
         }
         catch (Exception ex)

@@ -21,6 +21,7 @@ public partial class MainWindow : Window
         btnFavorites.Visibility = loggedIn ? Visibility.Visible : Visibility.Collapsed;
         btnCart.Visibility = loggedIn ? Visibility.Visible : Visibility.Collapsed;
         btnOrders.Visibility = loggedIn ? Visibility.Visible : Visibility.Collapsed;
+        btnAdmin.Visibility = ApiService.IsAdmin ? Visibility.Visible : Visibility.Collapsed;
     }
 
     private void btnCatalog_Click(object sender, RoutedEventArgs e)
@@ -41,6 +42,11 @@ public partial class MainWindow : Window
     private void btnOrders_Click(object sender, RoutedEventArgs e)
     {
         frmMain.Navigate(new OrdersPage());
+    }
+
+    private void btnAdmin_Click(object sender, RoutedEventArgs e)
+    {
+        frmMain.Navigate(new AdminPage());
     }
 
     private void btnLogin_Click(object sender, RoutedEventArgs e)

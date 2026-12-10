@@ -47,6 +47,7 @@
 
             <DockPanel>
                 <TextBlock DockPanel.Dock="Top" Text="Отзывы" FontSize="16" FontWeight="Bold" Margin="4,0" />
+                <Button x:Name="btnDeleteReview" DockPanel.Dock="Bottom" Content="Удалить отзыв" HorizontalAlignment="Left" Click="btnDeleteReview_Click" />
                 <ListBox x:Name="lbReviews" Margin="4" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
                     <ListBox.ItemTemplate>
                         <DataTemplate>

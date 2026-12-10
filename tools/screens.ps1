@@ -209,5 +209,38 @@ Step "Избранное" {
 Step "Из избранного в корзину" { Select-Row dgFavorites 0; Click btnToCart; Close-Dialog; Start-Sleep 1; Shot "favorites_after" }
 Step "Выход пользователя" { Click btnLogout 2000 }
 
+# ---------- админка ----------
+Step "Вход администратора" {
+    Click btnLogin; Type-Text txtLogin "admin"; Type-Text pbPassword "Admin123"; Click btnSignIn 2500
+    Click btnAdmin 3000; Shot "admin_products"
+}
+Step "Новый товар" {
+    Click btnNewProduct; Type-Text txtName "Блокнот A6"; Type-Text txtDescription "Блокнот в клетку, 80 листов."
+    Type-Text txtPrice "120"; Select-Combo cbProductCategory 2; Type-Text txtStock "40"; Select-Combo cbImage 8
+    Shot "admin_new_product"; Click btnSaveProduct 2000; Close-Dialog "admin_product_saved"; Start-Sleep 1
+}
+Step "Редактирование товара" {
+    Select-Row dgProducts 11; Type-Text txtPrice "260"; Shot "admin_product_edit"; Click btnSaveProduct 2000; Close-Dialog; Start-Sleep 1
+    Shot "admin_products_after"
+}
+Step "Категории" {
+    Select-Id tabCategories 1500; Type-Text txtCategoryName "Хобби"; Click btnAddCategory; Close-Dialog; Start-Sleep 1; Shot "admin_categories"
+}
+Step "ПВЗ" {
+    Select-Id tabPickupPoints 1500; Type-Text txtPickupAddress "ул. Новая, д. 8"; Click btnAddPickup; Close-Dialog; Start-Sleep 1
+    Shot "admin_pickup"
+}
+Step "Заказы: смена статуса" {
+    Select-Id tabOrders 1500; Select-Row dgAllOrders 0; Select-Combo cbStatus 1; Click btnChangeStatus; Close-Dialog; Start-Sleep 1
+    Shot "admin_orders"
+}
+Step "Заказ глазами админа" { Select-Row dgAllOrders 0; Click btnOpenOrder 2500; Shot "admin_order_details" }
+Step "Удаление отзыва" {
+    Click btnCatalog 2500; Type-Text txtSearch "Ластик"; Click btnFind; Select-Row lvProducts 0; Click btnDetails 2500
+    Select-Row lbReviews 0; Shot "admin_review"; Click btnDeleteReview 1000; Close-Dialog "admin_review_confirm" 6; Start-Sleep 2
+    Shot "admin_review_deleted"
+}
+Step "Каталог после правок" { Click btnCatalog 2500; Shot "catalog_admin" }
+
 Stop-Process -Id $script:proc.Id -Force -ErrorAction SilentlyContinue
 Write-Host "Скриншотов: $($script:shot), шагов с ошибкой: $($script:failed)"
