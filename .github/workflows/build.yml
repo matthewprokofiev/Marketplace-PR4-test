@@ -44,7 +44,10 @@ jobs:
             try { ./tools/screens.ps1 -Exe Marketplace.WPF\bin\Debug\net9.0-windows\Marketplace.WPF.exe -Out screens }
             catch { Write-Host "screens failed: $_" }
           }
+          ./tests/api-tests.ps1 *>&1 | Tee-Object -FilePath screens\api-tests.txt
+          $testsFailed = $LASTEXITCODE
           ./tools/api-smoke.ps1
+          if ($testsFailed -ne 0) { exit 1 }
           exit $LASTEXITCODE
 
       - uses: actions/upload-artifact@v7
